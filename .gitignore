@@ -1,0 +1,18 @@
+# Local runtime state & secrets
+data/
+crash.log
+
+# Compiled binaries
+*.exe
+*.pdb
+*.dll
+
+# IDE & build artifacts
+.vs/
+*.user
+obj/
+bin/
+
+# OS metadata
+.DS_Store
+Thumbs.db
