@@ -1,5 +1,6 @@
 # Local runtime state & secrets
 data/
+api_token.txt
 crash.log
 
 # Compiled binaries

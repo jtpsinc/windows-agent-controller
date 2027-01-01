@@ -57,6 +57,8 @@ When `AgentController.exe` is running, `agentctl.exe` automatically routes comma
 
 Bound strictly to `127.0.0.1:47821` (loopback only). Cross-origin browser requests (`Origin` header) are rejected with `403`, and all endpoints except `/api/health` require `X-AgentController-Token` (or `Authorization: Bearer <token>`) matching `data\api_token.txt`.
 
+Settings keeps the token hidden. Quick Commands uses `<your-api-token>` as a placeholder. Use **Copy token** only when you need the real value, and keep it out of screenshots and shared commands. If it was shared, choose **Regenerate** and update clients that use it.
+
 - `GET /api/health`
 - `GET /api/status`
 - `GET /api/chats?agent=claude|codex&limit=40&includeDesktop=true|false`
