@@ -170,7 +170,6 @@ namespace AgentController
         private CheckBox SettingsApiEnabledCheck;
         private TextBox SettingsApiPortBox;
         private CheckBox SettingsRequireTokenCheck;
-        private TextBox SettingsApiTokenBox;
         private Button CopyTokenBtn;
         private Button RegenTokenBtn;
         private Button SaveSettingsBtn;
@@ -338,7 +337,6 @@ namespace AgentController
             SettingsApiEnabledCheck = Find<CheckBox>("SettingsApiEnabledCheck");
             SettingsApiPortBox = Find<TextBox>("SettingsApiPortBox");
             SettingsRequireTokenCheck = Find<CheckBox>("SettingsRequireTokenCheck");
-            SettingsApiTokenBox = Find<TextBox>("SettingsApiTokenBox");
             CopyTokenBtn = Find<Button>("CopyTokenBtn");
             RegenTokenBtn = Find<Button>("RegenTokenBtn");
             SaveSettingsBtn = Find<Button>("SaveSettingsBtn");
@@ -470,14 +468,23 @@ namespace AgentController
             BrowseCodexCliBtn.Click += delegate { BrowseExe(SettingsCodexCliBox); };
             BrowseClaudeDesktopBtn.Click += delegate { BrowseExe(SettingsClaudeDesktopBox); };
             BrowseCodexDesktopBtn.Click += delegate { BrowseExe(SettingsCodexDesktopBox); };
-            CopyTokenBtn.Click += delegate { CopyTextToClipboard(SettingsApiTokenBox.Text); SettingsStatusText.Text = "Token copied."; };
+            CopyTokenBtn.Click += delegate
+            {
+                try
+                {
+                    Clipboard.SetText(AppConfig.EnsureApiToken());
+                    SettingsStatusText.Text = "Token copied. Keep it private.";
+                }
+                catch (Exception)
+                {
+                    SettingsStatusText.Text = "Could not copy the API token.";
+                }
+            };
             RegenTokenBtn.Click += delegate
             {
-                string tok = AppConfig.RegenerateApiToken();
+                AppConfig.RegenerateApiToken();
                 Api.ReloadToken();
-                SettingsApiTokenBox.Text = tok;
                 SettingsStatusText.Text = "Token regenerated.";
-                UpdateApiUsageExamples();
             };
             SaveSettingsBtn.Click += delegate { SaveSettingsFromUi(); };
 
@@ -1309,7 +1316,6 @@ namespace AgentController
             SettingsApiEnabledCheck.IsChecked = Config.ApiEnabled;
             SettingsApiPortBox.Text = Config.ApiPort.ToString();
             SettingsRequireTokenCheck.IsChecked = Config.RequireApiToken;
-            SettingsApiTokenBox.Text = AppConfig.EnsureApiToken();
             UpdateApiUsageExamples();
         }
 
@@ -1333,7 +1339,7 @@ namespace AgentController
             sb.AppendLine(string.Format("\"{0}\" desktop read --target codex --json", ctl));
             sb.AppendLine();
             sb.AppendLine(string.Format("# Direct HTTP API (loopback only): http://127.0.0.1:{0}/api/status", Config.ApiPort));
-            sb.AppendLine(string.Format("# Header: X-AgentController-Token: {0}", SettingsApiTokenBox.Text));
+            sb.AppendLine("# Header: X-AgentController-Token: <your-api-token>");
             ApiUsageExamplesBox.Text = sb.ToString();
         }
 

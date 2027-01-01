@@ -167,6 +167,14 @@ namespace AgentController
                     }
                     tabs.SelectedIndex = 0;
                 }
+                TextBox examples = window.FindName("ApiUsageExamplesBox") as TextBox;
+                TextBlock mask = window.FindName("SettingsApiTokenMask") as TextBlock;
+                if (mask == null || mask.Text != "••••••••" || examples == null ||
+                    !examples.Text.Contains("X-AgentController-Token: <your-api-token>") ||
+                    examples.Text.Contains(AppConfig.EnsureApiToken()))
+                {
+                    throw new InvalidOperationException("API token masking check failed.");
+                }
                 controller.RefreshStatus();
                 controller.DetachEvents();
                 window.Close();
